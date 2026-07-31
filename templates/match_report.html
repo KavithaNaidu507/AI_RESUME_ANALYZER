@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Final Job Match - AI Resume Analyzer</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Poppins", sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #f97316;
+        }
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+            width: 92%;
+            max-width: 1150px;
+            margin: 40px auto 70px;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            margin-top: 7px;
+        }
+
+        .back-button {
+            text-decoration: none;
+            background: white;
+            color: #374151;
+            padding: 11px 18px;
+            border-radius: 9px;
+            border: 1px solid #e5e7eb;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        }
+
+        /* =========================
+           MAIN SCORE
+        ========================= */
+
+        .hero-card {
+            background: white;
+            padding: 45px 30px;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .hero-card h2 {
+            margin-top: 0;
+        }
+
+        .hero-subtitle {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* =========================
+           SCORE CIRCLE
+        ========================= */
+
+        .circle {
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            margin: 30px auto;
+
+            background:
+                conic-gradient(
+                    #f97316 {{ resume.final_match|float }}%,
+                    #e5e7eb 0
+                );
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            animation: scoreAppear 1.1s ease;
+            box-shadow: 0 10px 30px rgba(249,115,22,0.15);
+        }
+
+        @keyframes scoreAppear {
+
+            from {
+                transform: scale(0.65) rotate(-20deg);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+
+        }
+
+        .inner {
+            width: 175px;
+            height: 175px;
+            border-radius: 50%;
+            background: white;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.04);
+        }
+
+        .score {
+            font-size: 43px;
+            font-weight: 700;
+            color: #ea580c;
+        }
+
+        .score-label {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .status {
+            display: inline-block;
+            padding: 9px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .excellent {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .strong {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .moderate {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .low {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .hero-description {
+            max-width: 700px;
+            margin: 15px auto 0;
+            color: #6b7280;
+            line-height: 1.7;
+        }
+
+        /* =========================
+           SCORE BREAKDOWN
+        ========================= */
+
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 17px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        .section-card h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .score-item {
+            background: #f8fafc;
+            padding: 22px 18px;
+            border-radius: 13px;
+            border: 1px solid #e5e7eb;
+            transition: 0.25s;
+        }
+
+        .score-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+        }
+
+        .score-item h3 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .percentage {
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .ats {
+            color: #16a34a;
+        }
+
+        .skills {
+            color: #2563eb;
+        }
+
+        .final {
+            color: #ea580c;
+        }
+
+        /* =========================
+           FORMULA BOX
+        ========================= */
+
+        .formula-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 12px;
+        }
+
+        .formula-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #c2410c;
+            margin-bottom: 8px;
+        }
+
+        .formula {
+            font-size: 15px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .formula-note {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* =========================
+           PROGRESS BARS
+        ========================= */
+
+        .progress-section {
+            margin-top: 28px;
+        }
+
+        .progress-row {
+            margin-bottom: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 20px;
+            animation: progressLoad 1.3s ease;
+        }
+
+        @keyframes progressLoad {
+
+            from {
+                width: 0;
+            }
+
+        }
+
+        .ats-bar {
+            width: {{ resume.resume_score|float }}%;
+            background: #16a34a;
+        }
+
+        .skill-bar {
+            width: {{ resume.skill_match|float }}%;
+            background: #2563eb;
+        }
+
+        .final-bar {
+            width: {{ resume.final_match|float }}%;
+            background: #f97316;
+        }
+
+        /* =========================
+           CANDIDATE + JOB
+        ========================= */
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-label {
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .job {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            white-space: pre-line;
+            line-height: 1.8;
+            border: 1px solid #e5e7eb;
+            max-height: 330px;
+            overflow-y: auto;
+            font-size: 13px;
+        }
+
+        /* =========================
+           MATCH SUMMARY
+        ========================= */
+
+        .match-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .summary-item {
+            padding: 20px;
+            text-align: center;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+        }
+
+        .summary-number {
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .summary-label {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* =========================
+           RECOMMENDATION
+        ========================= */
+
+        .recommendation {
+            background: #fff7ed;
+            border-left: 5px solid #f97316;
+            padding: 18px 20px;
+            border-radius: 10px;
+            line-height: 1.7;
+        }
+
+        /* =========================
+           FINAL MESSAGE
+        ========================= */
+
+        .final-message {
+            text-align: center;
+            padding: 30px;
+            border-radius: 16px;
+            background: linear-gradient(
+                135deg,
+                #fff7ed,
+                #ffedd5
+            );
+            border: 1px solid #fed7aa;
+        }
+
+        .final-message h2 {
+            margin-top: 0;
+            color: #c2410c;
+        }
+
+        .final-message p {
+            color: #6b7280;
+            line-height: 1.7;
+            max-width: 750px;
+            margin: auto;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .bottom-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 35px;
+        }
+
+        .bottom-buttons a {
+            text-decoration: none;
+            padding: 13px 23px;
+            border-radius: 9px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .primary {
+            background: #f97316;
+            color: white;
+        }
+
+        .secondary {
+            background: white;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+        }
+
+        .bottom-buttons a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(0,0,0,0.10);
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 850px) {
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .match-summary {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .score-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 18px;
+            }
+
+            .circle {
+                width: 190px;
+                height: 190px;
+            }
+
+            .inner {
+                width: 145px;
+                height: 145px;
+            }
+
+            .score {
+                font-size: 34px;
+            }
+
+            .bottom-buttons {
+                flex-direction: column;
+            }
+
+            .bottom-buttons a {
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        AI Resume Analyzer
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/dashboard">
+            Dashboard
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                🎯 Final Job Match
+            </h1>
+
+            <p>
+                Overall compatibility between your resume and the target job
+            </p>
+
+        </div>
+
+        <a
+            href="/resume/{{ resume.id }}"
+            class="back-button"
+        >
+            ← Back to Report
+        </a>
+
+    </div>
+
+
+    <!-- =========================
+         FINAL SCORE
+    ========================= -->
+
+    <div class="hero-card">
+
+        <h2>
+            Overall Job Compatibility
+        </h2>
+
+        <p class="hero-subtitle">
+            Calculated using resume quality and required skill compatibility
+        </p>
+
+
+        <div class="circle">
+
+            <div class="inner">
+
+                <div class="score">
+                    {{ "%.1f"|format(resume.final_match|float) }}%
+                </div>
+
+                <div class="score-label">
+                    Final Job Match
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if resume.final_match|float >= 80 %}
+
+            <span class="status excellent">
+                ⭐ Excellent Candidate Match
+            </span>
+
+            <p class="hero-description">
+                This resume is highly aligned with the selected job.
+                The candidate has strong resume quality and matches
+                most of the required skills.
+            </p>
+
+        {% elif resume.final_match|float >= 60 %}
+
+            <span class="status strong">
+                👍 Strong Candidate Match
+            </span>
+
+            <p class="hero-description">
+                This resume shows good compatibility with the position.
+                Improving a few missing skills can make the application
+                even stronger.
+            </p>
+
+        {% elif resume.final_match|float >= 40 %}
+
+            <span class="status moderate">
+                ⚠️ Moderate Candidate Match
+            </span>
+
+            <p class="hero-description">
+                The candidate has some relevant qualifications,
+                but several areas may need improvement before applying.
+            </p>
+
+        {% else %}
+
+            <span class="status low">
+                🔧 Low Candidate Match
+            </span>
+
+            <p class="hero-description">
+                The resume currently has limited compatibility with
+                the selected job. Consider improving the resume and
+                developing the missing skills.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =========================
+         SCORE BREAKDOWN
+    ========================= -->
+
+    <div class="section-card">
+
+        <h2>
+            📊 Score Breakdown
+        </h2>
+
+
+        <div class="score-grid">
+
+
+            <!-- ATS -->
+
+            <div class="score-item">
+
+                <h3>
+                    ATS Resume Score
+                </h3>
+
+                <div class="percentage ats">
+                    {{ "%.1f"|format(resume.resume_score|float) }}%
+                </div>
+
+                <small>
+                    Resume structure & quality
+                </small>
+
+            </div>
+
+
+            <!-- SKILLS -->
+
+            <div class="score-item">
+
+                <h3>
+                    Required Skill Match
+                </h3>
+
+                <div class="percentage skills">
+                    {{ "%.1f"|format(resume.skill_match|float) }}%
+                </div>
+
+                <small>
+                    Job skill compatibility
+                </small>
+
+            </div>
+
+
+            <!-- FINAL -->
+
+            <div class="score-item">
+
+                <h3>
+                    Final Job Match
+                </h3>
+
+                <div class="percentage final">
+                    {{ "%.1f"|format(resume.final_match|float) }}%
+                </div>
+
+                <small>
+                    Overall compatibility
+                </small>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =========================
+             FORMULA
+        ========================= -->
+
+        <div class="formula-box">
+
+            <div class="formula-title">
+                How the Final Match is calculated
+            </div>
+
+            <div class="formula">
+                Final Job Match = (ATS Resume Score + Skill Match) ÷ 2
+            </div>
+
+            <div class="formula-note">
+                The final score combines resume quality and the percentage
+                of required job skills found in the resume.
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             PROGRESS BARS
+        ========================= -->
+
+        <div class="progress-section">
+
+
+            <!-- ATS -->
+
+            <div class="progress-row">
+
+                <div class="progress-header">
+
+                    <span>
+                        ATS Resume Quality
+                    </span>
+
+                    <span>
+                        {{ "%.1f"|format(resume.resume_score|float) }}%
+                    </span>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <div
+                        class="progress-bar ats-bar"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SKILLS -->
+
+            <div class="progress-row">
+
+                <div class="progress-header">
+
+                    <span>
+                        Required Skill Match
+                    </span>
+
+                    <span>
+                        {{ "%.1f"|format(resume.skill_match|float) }}%
+                    </span>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <div
+                        class="progress-bar skill-bar"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FINAL -->
+
+            <div class="progress-row">
+
+                <div class="progress-header">
+
+                    <span>
+                        Overall Job Match
+                    </span>
+
+                    <span>
+                        {{ "%.1f"|format(resume.final_match|float) }}%
+                    </span>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <div
+                        class="progress-bar final-bar"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         MATCH SUMMARY
+    ========================= -->
+
+    <div class="section-card">
+
+        <h2>
+            📌 Match Summary
+        </h2>
+
+
+        <div class="match-summary">
+
+
+            <div class="summary-item">
+
+                <div class="summary-number">
+                    {{ matched_skills|length }}
+                </div>
+
+                <div class="summary-label">
+                    Matched Skills
+                </div>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <div class="summary-number">
+                    {{ missing_skills|length }}
+                </div>
+
+                <div class="summary-label">
+                    Missing Skills
+                </div>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <div class="summary-number">
+                    {{ "%.1f"|format(resume.final_match|float) }}%
+                </div>
+
+                <div class="summary-label">
+                    Overall Match
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         CANDIDATE + JOB
+    ========================= -->
+
+    <div class="two-column">
+
+
+        <!-- Candidate -->
+
+        <div class="section-card">
+
+            <h2>
+                👤 Candidate
+            </h2>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Name
+                </div>
+
+                <div class="info-value">
+                    {{ resume.candidate_name }}
+                </div>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Email
+                </div>
+
+                <div class="info-value">
+                    {{ resume.email }}
+                </div>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <div class="info-label">
+                    Phone
+                </div>
+
+                <div class="info-value">
+                    {{ resume.phone }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Job -->
+
+        <div class="section-card">
+
+            <h2>
+                💼 Target Job
+            </h2>
+
+            <div class="job">
+                {{ resume.job_description }}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         FINAL INTERPRETATION
+    ========================= -->
+
+    <div class="section-card">
+
+        <div class="final-message">
+
+            {% if resume.final_match|float >= 80 %}
+
+                <h2>
+                    ⭐ Highly Recommended
+                </h2>
+
+                <p>
+                    Based on the ATS resume quality and required skill
+                    compatibility, this candidate appears to be a strong
+                    fit for the selected position.
+                </p>
+
+            {% elif resume.final_match|float >= 60 %}
+
+                <h2>
+                    👍 Good Potential
+                </h2>
+
+                <p>
+                    The candidate shows good potential for this position.
+                    Tailoring the resume and improving missing skills could
+                    increase the overall match.
+                </p>
+
+            {% elif resume.final_match|float >= 40 %}
+
+                <h2>
+                    ⚠️ Needs Improvement
+                </h2>
+
+                <p>
+                    There is some alignment with the position, but the
+                    candidate should strengthen relevant skills and improve
+                    the resume content before applying.
+                </p>
+
+            {% else %}
+
+                <h2>
+                    🔧 Significant Improvement Needed
+                </h2>
+
+                <p>
+                    The current resume has limited alignment with the
+                    selected position. Consider improving the skills,
+                    resume structure and job-specific content.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         BUTTONS
+    ========================= -->
+
+    <div class="bottom-buttons">
+
+        <a
+            href="/resume/{{ resume.id }}"
+            class="secondary"
+        >
+            ← Back to Resume Report
+        </a>
+
+        <a
+            href="/"
+            class="primary"
+        >
+            Analyze Another Resume
+        </a>
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>

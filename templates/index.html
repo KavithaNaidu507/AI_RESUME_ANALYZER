@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Analyzer | Smart Career Matching</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Poppins", sans-serif;
+            background: #f7f9fc;
+            color: #172033;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,
+        input,
+        textarea {
+            font-family: inherit;
+        }
+
+
+        /* =====================================================
+           BACKGROUND
+        ===================================================== */
+
+        .background-orb {
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.13;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .orb-one {
+            background: #2563eb;
+            top: 80px;
+            left: -150px;
+        }
+
+        .orb-two {
+            background: #9333ea;
+            right: -150px;
+            top: 500px;
+        }
+
+        .orb-three {
+            background: #06b6d4;
+            left: 30%;
+            bottom: -180px;
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+            width: 100%;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+
+            border-bottom: 1px solid rgba(229, 231, 235, 0.7);
+
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 21px;
+            font-weight: 800;
+            color: #172033;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #7c3aed
+            );
+
+            color: white;
+            font-size: 20px;
+
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #4b5563;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+
+        .nav-dashboard {
+            padding: 10px 17px;
+            border-radius: 9px;
+
+            background: #172033;
+            color: white !important;
+
+            transition: 0.3s;
+        }
+
+        .nav-dashboard:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+
+        /* =====================================================
+           HERO
+        ===================================================== */
+
+        .hero {
+            width: 90%;
+            max-width: 1200px;
+            margin: 80px auto 50px;
+
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 60px;
+            align-items: center;
+
+            min-height: 550px;
+        }
+
+        .hero-content {
+            animation: fadeUp 0.8s ease;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 8px 14px;
+            border-radius: 30px;
+
+            background: #eff6ff;
+            color: #2563eb;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            margin-bottom: 22px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+
+            animation: pulse 1.7s infinite;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 5vw, 64px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+            margin-bottom: 22px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(
+                90deg,
+                #2563eb,
+                #7c3aed,
+                #9333ea
+            );
+
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #667085;
+            max-width: 620px;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 13px;
+            flex-wrap: wrap;
+        }
+
+        .primary-button {
+            border: none;
+            cursor: pointer;
+
+            padding: 14px 23px;
+            border-radius: 10px;
+
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #7c3aed
+            );
+
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.23);
+
+            transition: 0.3s;
+        }
+
+        .primary-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 30px rgba(37, 99, 235, 0.32);
+        }
+
+        .secondary-button {
+            padding: 14px 23px;
+            border-radius: 10px;
+
+            border: 1px solid #dbe2ea;
+            background: white;
+
+            color: #344054;
+            font-size: 14px;
+            font-weight: 600;
+
+            transition: 0.3s;
+        }
+
+        .secondary-button:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            transform: translateY(-3px);
+        }
+
+        .hero-trust {
+            display: flex;
+            gap: 25px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .trust-item {
+            color: #667085;
+            font-size: 12px;
+        }
+
+        .trust-item strong {
+            color: #172033;
+        }
+
+
+        /* =====================================================
+           HERO VISUAL
+        ===================================================== */
+
+        .hero-visual {
+            position: relative;
+            min-height: 450px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dashboard-preview {
+            width: 100%;
+            max-width: 480px;
+
+            background: rgba(255,255,255,0.92);
+            border: 1px solid #e5e7eb;
+
+            border-radius: 22px;
+            padding: 24px;
+
+            box-shadow:
+                0 30px 70px rgba(15, 23, 42, 0.12);
+
+            transform: rotate(1deg);
+
+            animation: floating 5s ease-in-out infinite;
+        }
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-title {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .preview-status {
+            padding: 5px 10px;
+            background: #ecfdf3;
+            color: #15803d;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .preview-score {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0 25px;
+        }
+
+        .preview-circle {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+
+            background:
+                conic-gradient(
+                    #2563eb 83%,
+                    #e8edf3 0
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-circle-inner {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: white;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-score-number {
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .preview-score-label {
+            font-size: 10px;
+            color: #98a2b3;
+        }
+
+        .preview-bars {
+            display: grid;
+            gap: 14px;
+        }
+
+        .preview-bar-row {
+            display: grid;
+            grid-template-columns: 90px 1fr 40px;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+        }
+
+        .bar-bg {
+            height: 8px;
+            border-radius: 20px;
+            background: #edf0f4;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            animation: growBar 2s ease;
+        }
+
+        .bar-blue {
+            width: 88%;
+            background: #2563eb;
+        }
+
+        .bar-purple {
+            width: 76%;
+            background: #9333ea;
+        }
+
+        .bar-green {
+            width: 91%;
+            background: #16a34a;
+        }
+
+        .bar-orange {
+            width: 83%;
+            background: #f97316;
+        }
+
+        .floating-card {
+            position: absolute;
+
+            background: white;
+            padding: 14px 17px;
+
+            border-radius: 13px;
+
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.13);
+
+            font-size: 12px;
+            font-weight: 600;
+
+            display: flex;
+            align-items: center;
+            gap: 9px;
+
+            animation: floatingSmall 4s ease-in-out infinite;
+        }
+
+        .floating-card.one {
+            left: -15px;
+            top: 80px;
+        }
+
+        .floating-card.two {
+            right: -10px;
+            bottom: 90px;
+            animation-delay: 1s;
+        }
+
+        .floating-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #eff6ff;
+        }
+
+
+        /* =====================================================
+           STATS
+        ===================================================== */
+
+        .stats {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto 90px;
+
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .stat-card {
+            padding: 22px;
+            background: white;
+            border: 1px solid #e9edf3;
+            border-radius: 14px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(15,23,42,0.08);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            color: #667085;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+
+        /* =====================================================
+           ANALYZER
+        ===================================================== */
+
+        .analyzer-section {
+            width: 92%;
+            max-width: 1050px;
+            margin: 0 auto 100px;
+            scroll-margin-top: 100px;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .section-heading h2 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .section-heading p {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .analyzer-card {
+            background: white;
+            border-radius: 22px;
+            padding: 35px;
+
+            box-shadow:
+                0 20px 55px rgba(15, 23, 42, 0.09);
+
+            border: 1px solid #e8edf3;
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 17px;
+            padding: 45px 25px;
+
+            text-align: center;
+            cursor: pointer;
+
+            background: #fbfcfe;
+
+            transition: 0.3s;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #2563eb;
+            background: #eff6ff;
+            transform: scale(1.005);
+        }
+
+        .upload-icon {
+            width: 65px;
+            height: 65px;
+            margin: auto auto 15px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 18px;
+
+            background: linear-gradient(
+                135deg,
+                #eff6ff,
+                #f5f3ff
+            );
+
+            font-size: 28px;
+        }
+
+        .upload-area h3 {
+            margin-bottom: 7px;
+            font-size: 17px;
+        }
+
+        .upload-area p {
+            color: #667085;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+
+        .browse-button {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 8px;
+
+            background: #172033;
+            color: white;
+
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        #resume {
+            display: none;
+        }
+
+        .file-preview {
+            display: none;
+            margin-top: 15px;
+
+            padding: 13px 16px;
+            border-radius: 10px;
+
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .remove-file {
+            border: none;
+            background: transparent;
+            color: #dc2626;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+
+        /* =====================================================
+           JOB DESCRIPTION
+        ===================================================== */
+
+        .job-section {
+            margin-top: 25px;
+        }
+
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .field-label label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .counter {
+            font-size: 11px;
+            color: #98a2b3;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+
+            resize: vertical;
+
+            padding: 16px;
+
+            border: 1px solid #d0d5dd;
+            border-radius: 11px;
+
+            outline: none;
+
+            font-size: 13px;
+            line-height: 1.6;
+
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 4px rgba(37, 99, 235, 0.08);
+        }
+
+
+        /* =====================================================
+           ANALYZE BUTTON
+        ===================================================== */
+
+        .analyze-button-wrapper {
+            text-align: center;
+            margin-top: 28px;
+        }
+
+        .analyze-button {
+            min-width: 220px;
+
+            border: none;
+            border-radius: 11px;
+
+            padding: 15px 25px;
+
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #7c3aed
+            );
+
+            color: white;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 12px 25px rgba(37, 99, 235, 0.22);
+
+            transition: 0.3s;
+        }
+
+        .analyze-button:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 17px 30px rgba(37, 99, 235, 0.3);
+        }
+
+        .analyze-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+
+        /* =====================================================
+           LOADING
+        ===================================================== */
+
+        .loading-container {
+            display: none;
+            margin-top: 25px;
+            padding: 25px;
+
+            border-radius: 14px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 38px;
+            height: 38px;
+
+            margin: 0 auto 15px;
+
+            border: 4px solid #e5e7eb;
+            border-top-color: #2563eb;
+
+            border-radius: 50%;
+
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loading-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .loading-text {
+            font-size: 11px;
+            color: #667085;
+        }
+
+        .loading-steps {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 17px;
+        }
+
+        .loading-step {
+            font-size: 10px;
+            color: #98a2b3;
+        }
+
+        .loading-step.active {
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+
+        /* =====================================================
+           FEATURES
+        ===================================================== */
+
+        .features-section {
+            width: 90%;
+            max-width: 1150px;
+            margin: 0 auto 100px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 27px;
+            border-radius: 16px;
+
+            border: 1px solid #e9edf3;
+
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-7px);
+
+            box-shadow:
+                0 20px 35px rgba(15,23,42,0.08);
+        }
+
+        .feature-icon {
+            width: 45px;
+            height: 45px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: #eff6ff;
+
+            font-size: 21px;
+
+            margin-bottom: 17px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .feature-card p {
+            color: #667085;
+            line-height: 1.7;
+            font-size: 12px;
+        }
+
+
+        /* =====================================================
+           HOW IT WORKS
+        ===================================================== */
+
+        .how-section {
+            width: 90%;
+            max-width: 1100px;
+            margin: 0 auto 100px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+
+            margin: 0 auto 15px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            background: #172033;
+            color: white;
+
+            font-weight: 700;
+        }
+
+        .step h3 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .step p {
+            color: #667085;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        footer {
+            background: #111827;
+            color: white;
+
+            padding: 35px 6%;
+            text-align: center;
+        }
+
+        footer h3 {
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        footer p {
+            color: #9ca3af;
+            font-size: 11px;
+        }
+
+
+        /* =====================================================
+           ANIMATIONS
+        ===================================================== */
+
+        @keyframes fadeUp {
+
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+        @keyframes floating {
+
+            0%, 100% {
+                transform: translateY(0) rotate(1deg);
+            }
+
+            50% {
+                transform: translateY(-12px) rotate(1deg);
+            }
+
+        }
+
+        @keyframes floatingSmall {
+
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+
+        }
+
+        @keyframes pulse {
+
+            0% {
+                box-shadow: 0 0 0 0 rgba(34,197,94,0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 8px rgba(34,197,94,0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34,197,94,0);
+            }
+
+        }
+
+        @keyframes spin {
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+        @keyframes growBar {
+
+            from {
+                width: 0;
+            }
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 950px) {
+
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                margin-top: 50px;
+            }
+
+            .hero-description {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-buttons,
+            .hero-trust {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                min-height: 400px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+                row-gap: 35px;
+            }
+
+        }
+
+
+        @media (max-width: 650px) {
+
+            .navbar {
+                padding: 15px 5%;
+            }
+
+            .nav-links {
+                gap: 10px;
+            }
+
+            .nav-links a:not(.nav-dashboard) {
+                display: none;
+            }
+
+            .hero {
+                width: 92%;
+                margin-top: 40px;
+            }
+
+            .hero h1 {
+                letter-spacing: -1px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .hero-visual {
+                min-height: 350px;
+            }
+
+            .dashboard-preview {
+                transform: none;
+            }
+
+            .floating-card {
+                display: none;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+                width: 92%;
+            }
+
+            .analyzer-card {
+                padding: 20px;
+            }
+
+            .upload-area {
+                padding: 30px 15px;
+            }
+
+            .features-grid,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2 {
+                font-size: 27px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     BACKGROUND EFFECTS
+===================================================== -->
+
+<div class="background-orb orb-one"></div>
+<div class="background-orb orb-two"></div>
+<div class="background-orb orb-three"></div>
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<nav class="navbar">
+
+    <a href="/" class="logo">
+
+        <div class="logo-icon">
+            ✦
+        </div>
+
+        AI Resume Analyzer
+
+    </a>
+
+
+    <div class="nav-links">
+
+        <a href="#analyzer">
+            Analyze
+        </a>
+
+        <a href="#features">
+            Features
+        </a>
+
+        <a href="#how-it-works">
+            How It Works
+        </a>
+
+        <a href="/dashboard" class="nav-dashboard">
+            Dashboard
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- =====================================================
+     HERO SECTION
+===================================================== -->
+
+<section class="hero">
+
+
+    <div class="hero-content">
+
+        <div class="hero-badge">
+
+            <span class="pulse-dot"></span>
+
+            AI-powered resume analysis
+
+        </div>
+
+
+        <h1>
+
+            Build a Resume That
+
+            <span class="gradient-text">
+                Gets Noticed.
+            </span>
+
+        </h1>
+
+
+        <p class="hero-description">
+
+            Analyze your resume with AI, discover missing skills,
+            measure ATS compatibility, and understand how well
+            your profile matches your dream job.
+
+        </p>
+
+
+        <div class="hero-buttons">
+
+            <a href="#analyzer">
+
+                <button class="primary-button">
+                    Analyze My Resume →
+                </button>
+
+            </a>
+
+
+            <a href="#how-it-works" class="secondary-button">
+                See How It Works
+            </a>
+
+        </div>
+
+
+        <div class="hero-trust">
+
+            <div class="trust-item">
+                ✓ <strong>ATS Analysis</strong>
+            </div>
+
+            <div class="trust-item">
+                ✓ <strong>AI Matching</strong>
+            </div>
+
+            <div class="trust-item">
+                ✓ <strong>Skill Insights</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- HERO VISUAL -->
+
+    <div class="hero-visual">
+
+
+        <div class="dashboard-preview">
+
+            <div class="preview-top">
+
+                <div class="preview-title">
+                    Resume Analysis
+                </div>
+
+                <div class="preview-status">
+                    ● Analysis Complete
+                </div>
+
+            </div>
+
+
+            <div class="preview-score">
+
+                <div class="preview-circle">
+
+                    <div class="preview-circle-inner">
+
+                        <div class="preview-score-number">
+                            83%
+                        </div>
+
+                        <div class="preview-score-label">
+                            Overall Match
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="preview-bars">
+
+
+                <div class="preview-bar-row">
+
+                    <span>ATS Score</span>
+
+                    <div class="bar-bg">
+
+                        <div class="bar-fill bar-green"></div>
+
+                    </div>
+
+                    <strong>91%</strong>
+
+                </div>
+
+
+                <div class="preview-bar-row">
+
+                    <span>Skill Match</span>
+
+                    <div class="bar-bg">
+
+                        <div class="bar-fill bar-blue"></div>
+
+                    </div>
+
+                    <strong>88%</strong>
+
+                </div>
+
+
+                <div class="preview-bar-row">
+
+                    <span>AI Match</span>
+
+                    <div class="bar-bg">
+
+                        <div class="bar-fill bar-purple"></div>
+
+                    </div>
+
+                    <strong>76%</strong>
+
+                </div>
+
+
+                <div class="preview-bar-row">
+
+                    <span>Final Match</span>
+
+                    <div class="bar-bg">
+
+                        <div class="bar-fill bar-orange"></div>
+
+                    </div>
+
+                    <strong>83%</strong>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        <div class="floating-card one">
+
+            <div class="floating-icon">
+                ✓
+            </div>
+
+            Skills Detected
+
+        </div>
+
+
+        <div class="floating-card two">
+
+            <div class="floating-icon">
+                ✨
+            </div>
+
+            AI Match Found
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     STATS
+===================================================== -->
+
+<section class="stats">
+
+
+    <div class="stat-card">
+
+        <div class="stat-number">
+            4
+        </div>
+
+        <div class="stat-label">
+            Analysis Metrics
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-number">
+            AI
+        </div>
+
+        <div class="stat-label">
+            Semantic Matching
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-number">
+            ATS
+        </div>
+
+        <div class="stat-label">
+            Compatibility Check
+        </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-number">
+            100%
+        </div>
+
+        <div class="stat-label">
+            Personalized Insights
+        </div>
+
+    </div>
+
+
+</section>
+
+
+<!-- =====================================================
+     ANALYZER
+===================================================== -->
+
+<section class="analyzer-section" id="analyzer">
+
+
+    <div class="section-heading">
+
+        <h2>
+            Analyze Your Resume
+        </h2>
+
+        <p>
+            Upload your resume and provide the job description
+            you want to apply for.
+        </p>
+
+    </div>
+
+
+    <div class="analyzer-card">
+
+
+        <form
+            action="/upload"
+            method="POST"
+            enctype="multipart/form-data"
+            id="resumeForm"
+        >
+
+
+            <!-- UPLOAD -->
+
+            <div
+                class="upload-area"
+                id="uploadArea"
+            >
+
+                <div class="upload-icon">
+                    📄
+                </div>
+
+
+                <h3>
+                    Drop your resume here
+                </h3>
+
+
+                <p>
+                    PDF files only · Drag & drop or browse from your computer
+                </p>
+
+
+                <label
+                    for="resume"
+                    class="browse-button"
+                >
+                    Browse Resume
+                </label>
+
+
+                <input
+                    type="file"
+                    id="resume"
+                    name="resume"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+            </div>
+
+
+            <!-- FILE PREVIEW -->
+
+            <div
+                class="file-preview"
+                id="filePreview"
+            >
+
+                <div class="file-info">
+
+                    <span>📄</span>
+
+                    <div>
+
+                        <strong id="fileName">
+                            Resume.pdf
+                        </strong>
+
+                        <div id="fileSize">
+                            0 KB
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="remove-file"
+                    id="removeFile"
+                >
+                    Remove
+                </button>
+
+            </div>
+
+
+            <!-- JOB DESCRIPTION -->
+
+            <div class="job-section">
+
+
+                <div class="field-label">
+
+                    <label for="job_description">
+
+                        Job Description
+
+                    </label>
+
+
+                    <span
+                        class="counter"
+                        id="charCounter"
+                    >
+                        0 characters
+                    </span>
+
+                </div>
+
+
+                <textarea
+                    id="job_description"
+                    name="job_description"
+                    placeholder="Paste the job description here...
+
+Example:
+We are looking for a Data Analyst with strong Python, SQL, Excel and data visualization skills..."
+                    required
+                ></textarea>
+
+
+            </div>
+
+
+            <!-- BUTTON -->
+
+            <div class="analyze-button-wrapper">
+
+                <button
+                    type="submit"
+                    class="analyze-button"
+                    id="analyzeButton"
+                >
+
+                    ✨ Analyze Resume
+
+                </button>
+
+            </div>
+
+
+            <!-- LOADING -->
+
+            <div
+                class="loading-container"
+                id="loadingContainer"
+            >
+
+                <div class="spinner"></div>
+
+
+                <div class="loading-title">
+                    AI is analyzing your resume...
+                </div>
+
+
+                <div class="loading-text">
+                    This may take a few moments.
+                </div>
+
+
+                <div class="loading-steps">
+
+                    <span
+                        class="loading-step active"
+                        id="step1"
+                    >
+                        ✓ Reading Resume
+                    </span>
+
+                    <span
+                        class="loading-step"
+                        id="step2"
+                    >
+                        ○ Extracting Skills
+                    </span>
+
+                    <span
+                        class="loading-step"
+                        id="step3"
+                    >
+                        ○ AI Matching
+                    </span>
+
+                    <span
+                        class="loading-step"
+                        id="step4"
+                    >
+                        ○ Generating Report
+                    </span>
+
+                </div>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     FEATURES
+===================================================== -->
+
+<section
+    class="features-section"
+    id="features"
+>
+
+
+    <div class="section-heading">
+
+        <h2>
+            Everything You Need to Improve Your Resume
+        </h2>
+
+        <p>
+            Go beyond simple keyword matching with multiple
+            intelligent analysis layers.
+        </p>
+
+    </div>
+
+
+    <div class="features-grid">
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🎯
+            </div>
+
+            <h3>
+                ATS Resume Score
+            </h3>
+
+            <p>
+                Measure how well your resume is structured and
+                optimized for Applicant Tracking Systems.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🧠
+            </div>
+
+            <h3>
+                AI Semantic Matching
+            </h3>
+
+            <p>
+                Understand the meaning and context of your
+                resume instead of relying only on keywords.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                💻
+            </div>
+
+            <h3>
+                Skill Gap Detection
+            </h3>
+
+            <p>
+                Identify skills you already have and discover
+                important skills missing from the job requirements.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                📊
+            </div>
+
+            <h3>
+                Final Job Match
+            </h3>
+
+            <p>
+                Get a combined compatibility score based on
+                multiple resume and job matching signals.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                📚
+            </div>
+
+            <h3>
+                Learning Recommendations
+            </h3>
+
+            <p>
+                Receive recommendations based on the skills
+                missing from your resume.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                📈
+            </div>
+
+            <h3>
+                Analysis Dashboard
+            </h3>
+
+            <p>
+                Track previous resume analyses and compare
+                candidate performance through an interactive dashboard.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     HOW IT WORKS
+===================================================== -->
+
+<section
+    class="how-section"
+    id="how-it-works"
+>
+
+
+    <div class="section-heading">
+
+        <h2>
+            How It Works
+        </h2>
+
+        <p>
+            Four simple steps to understand your job compatibility.
+        </p>
+
+    </div>
+
+
+    <div class="steps">
+
+
+        <div class="step">
+
+            <div class="step-number">
+                1
+            </div>
+
+            <h3>
+                Upload Resume
+            </h3>
+
+            <p>
+                Upload your resume as a PDF.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                2
+            </div>
+
+            <h3>
+                Add Job Description
+            </h3>
+
+            <p>
+                Paste the position's job requirements.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                3
+            </div>
+
+            <h3>
+                AI Analysis
+            </h3>
+
+            <p>
+                The system extracts skills and compares your profile.
+            </p>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                4
+            </div>
+
+            <h3>
+                Get Your Report
+            </h3>
+
+            <p>
+                View scores, skill gaps and recommendations.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer>
+
+    <h3>
+        ✦ AI Resume Analyzer
+    </h3>
+
+    <p>
+        Intelligent resume analysis for smarter career decisions.
+    </p>
+
+</footer>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+<script>
+
+
+    /* =====================================================
+       ELEMENTS
+    ===================================================== */
+
+    const uploadArea =
+        document.getElementById("uploadArea");
+
+    const fileInput =
+        document.getElementById("resume");
+
+    const filePreview =
+        document.getElementById("filePreview");
+
+    const fileName =
+        document.getElementById("fileName");
+
+    const fileSize =
+        document.getElementById("fileSize");
+
+    const removeFile =
+        document.getElementById("removeFile");
+
+    const jobDescription =
+        document.getElementById("job_description");
+
+    const charCounter =
+        document.getElementById("charCounter");
+
+    const resumeForm =
+        document.getElementById("resumeForm");
+
+    const analyzeButton =
+        document.getElementById("analyzeButton");
+
+    const loadingContainer =
+        document.getElementById("loadingContainer");
+
+
+    /* =====================================================
+       OPEN FILE SELECTOR
+    ===================================================== */
+
+    uploadArea.addEventListener(
+        "click",
+        function(event) {
+
+            if (
+                event.target.tagName.toLowerCase() !== "label"
+            ) {
+
+                fileInput.click();
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       FILE SELECTED
+    ===================================================== */
+
+    fileInput.addEventListener(
+        "change",
+        function() {
+
+            if (this.files.length > 0) {
+
+                showFile(this.files[0]);
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       SHOW FILE
+    ===================================================== */
+
+    function showFile(file) {
+
+        const isPDF =
+            file.type === "application/pdf" ||
+            file.name.toLowerCase().endsWith(".pdf");
+
+
+        if (!isPDF) {
+
+            alert("Please upload a PDF resume.");
+
+            fileInput.value = "";
+
+            return;
+
+        }
+
+
+        const sizeMB =
+            file.size / (1024 * 1024);
+
+
+        if (sizeMB > 10) {
+
+            alert(
+                "Resume file is too large. Maximum size is 10 MB."
+            );
+
+            fileInput.value = "";
+
+            return;
+
+        }
+
+
+        fileName.textContent =
+            file.name;
+
+
+        fileSize.textContent =
+            formatFileSize(file.size);
+
+
+        filePreview.style.display =
+            "flex";
+
+
+        uploadArea.style.borderColor =
+            "#16a34a";
+
+    }
+
+
+    /* =====================================================
+       FILE SIZE
+    ===================================================== */
+
+    function formatFileSize(bytes) {
+
+        if (bytes < 1024) {
+
+            return bytes + " B";
+
+        }
+
+        if (bytes < 1024 * 1024) {
+
+            return (
+                (bytes / 1024).toFixed(1)
+                + " KB"
+            );
+
+        }
+
+        return (
+            (bytes / (1024 * 1024)).toFixed(1)
+            + " MB"
+        );
+
+    }
+
+
+    /* =====================================================
+       REMOVE FILE
+    ===================================================== */
+
+    removeFile.addEventListener(
+        "click",
+        function() {
+
+            fileInput.value = "";
+
+            filePreview.style.display =
+                "none";
+
+            uploadArea.style.borderColor =
+                "#cbd5e1";
+
+        }
+    );
+
+
+    /* =====================================================
+       DRAG OVER
+    ===================================================== */
+
+    uploadArea.addEventListener(
+        "dragover",
+        function(event) {
+
+            event.preventDefault();
+
+            uploadArea.classList.add(
+                "dragover"
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       DRAG LEAVE
+    ===================================================== */
+
+    uploadArea.addEventListener(
+        "dragleave",
+        function() {
+
+            uploadArea.classList.remove(
+                "dragover"
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       DROP
+    ===================================================== */
+
+    uploadArea.addEventListener(
+        "drop",
+        function(event) {
+
+            event.preventDefault();
+
+            uploadArea.classList.remove(
+                "dragover"
+            );
+
+
+            const files =
+                event.dataTransfer.files;
+
+
+            if (files.length > 0) {
+
+                const file =
+                    files[0];
+
+
+                const dataTransfer =
+                    new DataTransfer();
+
+
+                dataTransfer.items.add(file);
+
+                fileInput.files =
+                    dataTransfer.files;
+
+
+                showFile(file);
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       CHARACTER COUNTER
+    ===================================================== */
+
+    jobDescription.addEventListener(
+        "input",
+        function() {
+
+            const count =
+                this.value.length;
+
+
+            charCounter.textContent =
+                count + " characters";
+
+
+            if (count > 1000) {
+
+                charCounter.style.color =
+                    "#16a34a";
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       FORM SUBMIT
+    ===================================================== */
+
+    resumeForm.addEventListener(
+        "submit",
+        function(event) {
+
+
+            if (!fileInput.files.length) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please upload your resume PDF first."
+                );
+
+                return;
+
+            }
+
+
+            if (
+                jobDescription.value.trim().length < 20
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please enter a more detailed job description."
+                );
+
+                jobDescription.focus();
+
+                return;
+
+            }
+
+
+            /*
+             * Prevent double submission
+             */
+
+            analyzeButton.disabled =
+                true;
+
+
+            analyzeButton.innerHTML =
+                "Analyzing Resume...";
+
+
+            loadingContainer.style.display =
+                "block";
+
+
+            /*
+             * Animate analysis steps
+             */
+
+            setTimeout(
+                function() {
+
+                    document
+                        .getElementById("step2")
+                        .classList.add("active");
+
+                },
+                900
+            );
+
+
+            setTimeout(
+                function() {
+
+                    document
+                        .getElementById("step3")
+                        .classList.add("active");
+
+                },
+                1800
+            );
+
+
+            setTimeout(
+                function() {
+
+                    document
+                        .getElementById("step4")
+                        .classList.add("active");
+
+                },
+                2700
+            );
+
+
+        }
+    );
+
+
+    /* =====================================================
+       SCROLL REVEAL
+    ===================================================== */
+
+    const revealElements =
+        document.querySelectorAll(
+            ".feature-card, .step, .stat-card, .analyzer-card"
+        );
+
+
+    const revealObserver =
+        new IntersectionObserver(
+            function(entries) {
+
+                entries.forEach(
+                    function(entry) {
+
+                        if (entry.isIntersecting) {
+
+                            entry.target.style.opacity =
+                                "1";
+
+                            entry.target.style.transform =
+                                "translateY(0)";
+
+                        }
+
+                    }
+                );
+
+            },
+            {
+                threshold: 0.12
+            }
+        );
+
+
+    revealElements.forEach(
+        function(element) {
+
+            element.style.opacity =
+                "0";
+
+            element.style.transform =
+                "translateY(20px)";
+
+            element.style.transition =
+                "opacity 0.6s ease, transform 0.6s ease";
+
+            revealObserver.observe(
+                element
+            );
+
+        }
+    );
+
+
+</script>
+
+
+</body>
+
+</html>

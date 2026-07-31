@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skill Match Analysis - AI Resume Analyzer</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Poppins", sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        /* =====================================
+           NAVBAR
+        ===================================== */
+
+        .navbar {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(10px);
+            padding: 18px 6%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            box-shadow: 0 2px 15px rgba(0,0,0,0.07);
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .logo span {
+            color: #2563eb;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+
+        /* =====================================
+           PAGE CONTAINER
+        ===================================== */
+
+        .container {
+            width: 92%;
+            max-width: 1150px;
+            margin: 40px auto 70px;
+        }
+
+        /* =====================================
+           PAGE HEADER
+        ===================================== */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 30px;
+
+            animation: fadeUp 0.5s ease;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .page-header p {
+            margin-top: 7px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .back-button {
+            text-decoration: none;
+
+            background: white;
+            color: #2563eb;
+
+            border: 1px solid #dbe4f0;
+
+            padding: 11px 18px;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            transition: 0.25s ease;
+        }
+
+        .back-button:hover {
+            background: #2563eb;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37,99,235,0.18);
+        }
+
+        /* =====================================
+           MAIN SCORE CARD
+        ===================================== */
+
+        .score-card {
+            background: white;
+
+            padding: 35px;
+
+            border-radius: 20px;
+
+            box-shadow: 0 7px 25px rgba(15,23,42,0.07);
+
+            text-align: center;
+
+            margin-bottom: 25px;
+
+            animation: fadeUp 0.6s ease;
+        }
+
+        .score-card h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .score-subtitle {
+            color: #6b7280;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        /* =====================================
+           SCORE CIRCLE
+        ===================================== */
+
+        .circle-wrapper {
+            position: relative;
+
+            width: 220px;
+            height: 220px;
+
+            margin: 30px auto;
+        }
+
+        .circle {
+            width: 220px;
+            height: 220px;
+
+            border-radius: 50%;
+
+            background:
+                conic-gradient(
+                    #2563eb {{ resume.skill_match|float }}%,
+                    #e5e7eb 0
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            box-shadow:
+                0 10px 30px rgba(37,99,235,0.15);
+
+            transition: transform 0.35s ease;
+        }
+
+        .circle:hover {
+            transform: scale(1.04);
+        }
+
+        .inner {
+            width: 168px;
+            height: 168px;
+
+            border-radius: 50%;
+
+            background: white;
+
+            display: flex;
+            flex-direction: column;
+
+            align-items: center;
+            justify-content: center;
+
+            box-shadow:
+                inset 0 0 18px rgba(15,23,42,0.04);
+        }
+
+        .score {
+            font-size: 40px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        .score-label {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        /* =====================================
+           STATUS
+        ===================================== */
+
+        .status {
+            display: inline-block;
+
+            padding: 8px 18px;
+
+            border-radius: 30px;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            margin-bottom: 12px;
+        }
+
+        .excellent {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .good {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .average {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .poor {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .description {
+            max-width: 720px;
+
+            margin: 0 auto;
+
+            color: #6b7280;
+
+            font-size: 13px;
+
+            line-height: 1.8;
+        }
+
+        /* =====================================
+           SUMMARY STATISTICS
+        ===================================== */
+
+        .summary-box {
+            margin-top: 30px;
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 15px;
+        }
+
+        .summary-item {
+            padding: 20px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 12px;
+
+            transition: 0.25s ease;
+        }
+
+        .summary-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(15,23,42,0.06);
+        }
+
+        .summary-number {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .matched-number {
+            color: #16a34a;
+        }
+
+        .missing-number {
+            color: #ea580c;
+        }
+
+        .percentage-number {
+            color: #2563eb;
+        }
+
+        .summary-label {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        /* =====================================
+           SKILL ANALYSIS GRID
+        ===================================== */
+
+        .skills-grid {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 25px;
+
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+
+            padding: 28px;
+
+            border-radius: 17px;
+
+            box-shadow: 0 5px 20px rgba(15,23,42,0.06);
+
+            transition: 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(15,23,42,0.09);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 7px;
+
+            font-size: 19px;
+        }
+
+        .card-description {
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* =====================================
+           SKILL TAGS
+        ===================================== */
+
+        .skills-container {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 8px;
+        }
+
+        .skill {
+            display: inline-flex;
+
+            align-items: center;
+
+            padding: 8px 13px;
+
+            border-radius: 25px;
+
+            background: #ecfdf5;
+
+            color: #15803d;
+
+            border: 1px solid #bbf7d0;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            transition: 0.2s ease;
+
+            animation: skillAppear 0.4s ease;
+        }
+
+        .skill:hover {
+            transform: translateY(-3px) scale(1.03);
+
+            box-shadow:
+                0 5px 12px rgba(22,163,74,0.13);
+        }
+
+        .missing {
+            background: #fff7ed;
+
+            color: #c2410c;
+
+            border-color: #fed7aa;
+        }
+
+        .missing:hover {
+            box-shadow:
+                0 5px 12px rgba(234,88,12,0.13);
+        }
+
+        /* =====================================
+           EMPTY STATE
+        ===================================== */
+
+        .empty-state {
+            padding: 25px;
+
+            text-align: center;
+
+            background: #f8fafc;
+
+            border-radius: 10px;
+
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+        /* =====================================
+           SKILL GAP SECTION
+        ===================================== */
+
+        .gap-card {
+            background: white;
+
+            padding: 28px;
+
+            border-radius: 17px;
+
+            box-shadow: 0 5px 20px rgba(15,23,42,0.06);
+
+            margin-bottom: 25px;
+        }
+
+        .gap-card h2 {
+            margin-top: 0;
+            margin-bottom: 7px;
+
+            font-size: 19px;
+        }
+
+        .gap-description {
+            color: #6b7280;
+
+            font-size: 12px;
+
+            line-height: 1.7;
+
+            margin-bottom: 20px;
+        }
+
+        .progress-row {
+            margin-bottom: 17px;
+        }
+
+        .progress-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            font-size: 12px;
+
+            margin-bottom: 7px;
+        }
+
+        .progress-header strong {
+            font-weight: 600;
+        }
+
+        .progress-header span {
+            color: #64748b;
+        }
+
+        .progress-bar {
+            width: 100%;
+
+            height: 9px;
+
+            background: #e5e7eb;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+
+            width: {{ resume.skill_match|float }}%;
+
+            background: #2563eb;
+
+            border-radius: 20px;
+
+            transition: width 1.2s ease;
+        }
+
+        /* =====================================
+           ACTION BUTTONS
+        ===================================== */
+
+        .bottom-buttons {
+            display: flex;
+
+            justify-content: center;
+
+            gap: 15px;
+
+            margin-top: 35px;
+        }
+
+        .bottom-buttons a {
+            text-decoration: none;
+
+            padding: 12px 22px;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            transition: 0.25s ease;
+        }
+
+        .dashboard {
+            background: #16a34a;
+            color: white;
+        }
+
+        .analyze {
+            background: #2563eb;
+            color: white;
+        }
+
+        .back-report {
+            background: white;
+
+            color: #2563eb;
+
+            border: 1px solid #dbe4f0;
+        }
+
+        .bottom-buttons a:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 7px 16px rgba(15,23,42,0.12);
+        }
+
+        /* =====================================
+           ANIMATIONS
+        ===================================== */
+
+        @keyframes fadeUp {
+
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+        @keyframes skillAppear {
+
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+        }
+
+        /* =====================================
+           RESPONSIVE
+        ===================================== */
+
+        @media (max-width: 800px) {
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-box {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                width: 94%;
+                margin-top: 25px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .nav-links {
+                gap: 18px;
+            }
+
+            .page-header h1 {
+                font-size: 25px;
+            }
+
+            .score-card {
+                padding: 25px 18px;
+            }
+
+            .circle,
+            .circle-wrapper {
+                width: 190px;
+                height: 190px;
+            }
+
+            .inner {
+                width: 145px;
+                height: 145px;
+            }
+
+            .score {
+                font-size: 34px;
+            }
+
+            .bottom-buttons {
+                flex-direction: column;
+            }
+
+            .bottom-buttons a {
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================
+     NAVBAR
+===================================== -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        AI <span>Resume Analyzer</span>
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/dashboard">
+            Dashboard
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+
+    <!-- =====================================
+         HEADER
+    ===================================== -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Skill Match Analysis
+            </h1>
+
+            <p>
+                Compare your resume skills with the requirements of the target job.
+            </p>
+
+        </div>
+
+        <a
+            href="/resume/{{ resume.id }}"
+            class="back-button"
+        >
+            ← Back to Report
+        </a>
+
+    </div>
+
+
+    <!-- =====================================
+         SCORE SECTION
+    ===================================== -->
+
+    <div class="score-card">
+
+        <h2>
+            Required Skill Compatibility
+        </h2>
+
+        <div class="score-subtitle">
+            How closely your skills match the job description
+        </div>
+
+
+        <div class="circle-wrapper">
+
+            <div class="circle">
+
+                <div class="inner">
+
+                    <div class="score">
+
+                        {{ "%.1f"|format(resume.skill_match|float) }}%
+
+                    </div>
+
+                    <div class="score-label">
+                        Skill Match
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if resume.skill_match|float >= 80 %}
+
+            <div class="status excellent">
+                Excellent Skill Match
+            </div>
+
+            <p class="description">
+                Your resume contains most of the skills required for
+                this role. You have strong technical alignment with
+                the job requirements.
+            </p>
+
+
+        {% elif resume.skill_match|float >= 60 %}
+
+            <div class="status good">
+                Good Skill Match
+            </div>
+
+            <p class="description">
+                Your resume matches many of the required skills.
+                Strengthening the missing areas could improve your
+                overall job compatibility.
+            </p>
+
+
+        {% elif resume.skill_match|float >= 40 %}
+
+            <div class="status average">
+                Moderate Skill Match
+            </div>
+
+            <p class="description">
+                Your resume has several relevant skills, but some
+                important requirements are still missing.
+            </p>
+
+
+        {% else %}
+
+            <div class="status poor">
+                Low Skill Match
+            </div>
+
+            <p class="description">
+                Your resume currently matches only a small portion
+                of the required skills. Focus on the missing skills
+                below to improve your compatibility.
+            </p>
+
+        {% endif %}
+
+
+        <!-- =====================================
+             SUMMARY
+        ===================================== -->
+
+        <div class="summary-box">
+
+
+            <div class="summary-item">
+
+                <div class="summary-number matched-number">
+
+                    {{ matched_skills|length }}
+
+                </div>
+
+                <div class="summary-label">
+                    Matched Skills
+                </div>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <div class="summary-number missing-number">
+
+                    {{ missing_skills|length }}
+
+                </div>
+
+                <div class="summary-label">
+                    Missing Skills
+                </div>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <div class="summary-number percentage-number">
+
+                    {{ "%.1f"|format(resume.skill_match|float) }}%
+
+                </div>
+
+                <div class="summary-label">
+                    Overall Compatibility
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         SKILL GAP VISUALIZATION
+    ===================================== -->
+
+    <div class="gap-card">
+
+        <h2>
+            📊 Skill Compatibility
+        </h2>
+
+        <p class="gap-description">
+            This visualization shows how well your current skill set
+            aligns with the skills identified from the job description.
+        </p>
+
+
+        <div class="progress-row">
+
+            <div class="progress-header">
+
+                <strong>
+                    Overall Skill Match
+                </strong>
+
+                <span>
+                    {{ "%.1f"|format(resume.skill_match|float) }}%
+                </span>
+
+            </div>
+
+            <div class="progress-bar">
+
+                <div class="progress-fill"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         SKILLS
+    ===================================== -->
+
+    <div class="skills-grid">
+
+
+        <!-- MATCHED -->
+
+        <div class="card">
+
+            <h2>
+                ✅ Matched Skills
+            </h2>
+
+            <p class="card-description">
+                Skills found in your resume that match the target job.
+            </p>
+
+
+            {% if matched_skills %}
+
+                <div class="skills-container">
+
+                    {% for skill in matched_skills %}
+
+                        <span class="skill">
+                            ✓ {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    No matching skills found.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- MISSING -->
+
+        <div class="card">
+
+            <h2>
+                ⚠️ Missing Skills
+            </h2>
+
+            <p class="card-description">
+                Skills required by the job that were not detected in your resume.
+            </p>
+
+
+            {% if missing_skills %}
+
+                <div class="skills-container">
+
+                    {% for skill in missing_skills %}
+
+                        <span class="skill missing">
+                            + {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    🎉 Excellent! No important missing skills were detected.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================
+         RECOMMENDATION
+    ===================================== -->
+
+    <div class="gap-card">
+
+        <h2>
+            💡 What Should You Do Next?
+        </h2>
+
+        {% if missing_skills %}
+
+            <p class="gap-description">
+                Focus on developing the missing skills listed above.
+                Adding relevant projects and practical experience in
+                these areas can also strengthen your resume.
+            </p>
+
+            <div class="skills-container">
+
+                {% for skill in missing_skills %}
+
+                    <span class="skill missing">
+                        Learn {{ skill }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="gap-description">
+                Your resume covers the detected job requirements well.
+                Focus on strengthening your projects, experience and
+                measurable achievements.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================
+         BUTTONS
+    ===================================== -->
+
+    <div class="bottom-buttons">
+
+        <a
+            href="/resume/{{ resume.id }}"
+            class="back-report"
+        >
+            ← Back to Report
+        </a>
+
+        <a
+            href="/dashboard"
+            class="dashboard"
+        >
+            Open Dashboard
+        </a>
+
+        <a
+            href="/"
+            class="analyze"
+        >
+            Analyze Another Resume
+        </a>
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

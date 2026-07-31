@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Semantic Match - AI Resume Analyzer</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Poppins", sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.07);
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: #7e22ce;
+        }
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 40px auto 70px;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .page-header p {
+            margin-top: 7px;
+            color: #6b7280;
+        }
+
+        .back-button {
+            text-decoration: none;
+            background: white;
+            color: #374151;
+            padding: 11px 18px;
+            border-radius: 9px;
+            border: 1px solid #e5e7eb;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        /* =========================
+           SCORE CARD
+        ========================= */
+
+        .score-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .score-card h2 {
+            margin-top: 0;
+        }
+
+        /* =========================
+           AI SCORE CIRCLE
+        ========================= */
+
+        .circle {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            margin: 30px auto;
+
+            background:
+                conic-gradient(
+                    #9333ea {{ resume.ai_match|float }}%,
+                    #e5e7eb 0
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            animation: appear 1.2s ease;
+        }
+
+        @keyframes appear {
+
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+        }
+
+        .inner {
+            width: 165px;
+            height: 165px;
+            border-radius: 50%;
+            background: white;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.04);
+        }
+
+        .score {
+            font-size: 40px;
+            font-weight: 700;
+            color: #7e22ce;
+        }
+
+        .score-label {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .status {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .excellent {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .good {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .low {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .description {
+            max-width: 700px;
+            margin: 15px auto 0;
+            color: #6b7280;
+            line-height: 1.7;
+        }
+
+        /* =========================
+           SCORE SUMMARY
+        ========================= */
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 800px;
+            margin: 30px auto 0;
+        }
+
+        .summary-box {
+            padding: 18px;
+            background: #faf5ff;
+            border: 1px solid #e9d5ff;
+            border-radius: 12px;
+        }
+
+        .summary-box h4 {
+            margin: 0 0 6px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .summary-box strong {
+            font-size: 22px;
+            color: #7e22ce;
+        }
+
+        /* =========================
+           GRID
+        ========================= */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        /* =========================
+           AI PROCESS
+        ========================= */
+
+        .process-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: flex-start;
+        }
+
+        .process-number {
+            min-width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #f3e8ff;
+            color: #7e22ce;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-weight: 700;
+        }
+
+        .process-item h4 {
+            margin: 0 0 5px;
+        }
+
+        .process-item p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           SCORE EXPLANATION
+        ========================= */
+
+        .score-scale {
+            margin-top: 10px;
+        }
+
+        .scale-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .scale-high {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .scale-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .scale-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* =========================
+           INTERPRETATION
+        ========================= */
+
+        .interpretation {
+            padding: 20px;
+            border-radius: 12px;
+            background: #faf5ff;
+            border-left: 5px solid #9333ea;
+        }
+
+        .interpretation h3 {
+            margin-top: 0;
+            color: #7e22ce;
+        }
+
+        .interpretation p {
+            margin-bottom: 0;
+            line-height: 1.7;
+            color: #4b5563;
+        }
+
+        /* =========================
+           JOB DESCRIPTION
+        ========================= */
+
+        .job {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            line-height: 1.8;
+            white-space: pre-line;
+            border: 1px solid #e5e7eb;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /* =========================
+           IMPORTANT NOTE
+        ========================= */
+
+        .note {
+            margin-top: 25px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-left: 5px solid #9333ea;
+            padding: 18px 20px;
+            border-radius: 10px;
+            color: #4b5563;
+            line-height: 1.7;
+            font-size: 13px;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .bottom-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 35px;
+        }
+
+        .bottom-buttons a {
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .primary {
+            background: #9333ea;
+            color: white;
+        }
+
+        .secondary {
+            background: white;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+        }
+
+        .bottom-buttons a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 750px) {
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .score-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .circle {
+                width: 190px;
+                height: 190px;
+            }
+
+            .inner {
+                width: 145px;
+                height: 145px;
+            }
+
+            .score {
+                font-size: 32px;
+            }
+
+            .bottom-buttons {
+                flex-direction: column;
+            }
+
+            .bottom-buttons a {
+                text-align: center;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        AI Resume Analyzer
+    </div>
+
+    <div class="nav-links">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/dashboard">
+            Dashboard
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                🤖 AI Semantic Analysis
+            </h1>
+
+            <p>
+                Understanding how well your resume matches the job
+            </p>
+
+        </div>
+
+        <a
+            href="/resume/{{ resume.id }}"
+            class="back-button"
+        >
+            ← Back to Report
+        </a>
+
+    </div>
+
+
+    <!-- =========================
+         AI SCORE
+    ========================= -->
+
+    <div class="score-card">
+
+        <h2>
+            AI Compatibility Score
+        </h2>
+
+        <div class="circle">
+
+            <div class="inner">
+
+                <div class="score">
+                    {{ "%.1f"|format(resume.ai_match|float) }}%
+                </div>
+
+                <div class="score-label">
+                    AI Semantic Match
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if resume.ai_match|float >= 80 %}
+
+            <span class="status excellent">
+                Excellent Semantic Match
+            </span>
+
+            <p class="description">
+                Your resume has strong semantic alignment with the
+                requirements and responsibilities described in this job.
+            </p>
+
+        {% elif resume.ai_match|float >= 60 %}
+
+            <span class="status good">
+                Good Semantic Match
+            </span>
+
+            <p class="description">
+                Your resume has a reasonable semantic connection with
+                the job, but some areas could be strengthened.
+            </p>
+
+        {% else %}
+
+            <span class="status low">
+                Low Semantic Match
+            </span>
+
+            <p class="description">
+                Your resume may need stronger experience, terminology,
+                and skills related to this job.
+            </p>
+
+        {% endif %}
+
+
+        <!-- SCORE SUMMARY -->
+
+        <div class="score-summary">
+
+            <div class="summary-box">
+
+                <h4>
+                    AI Semantic Score
+                </h4>
+
+                <strong>
+                    {{ "%.1f"|format(resume.ai_match|float) }}%
+                </strong>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <h4>
+                    Skill Match
+                </h4>
+
+                <strong>
+                    {{ "%.1f"|format(resume.skill_match|float) }}%
+                </strong>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <h4>
+                    Final Match
+                </h4>
+
+                <strong>
+                    {{ "%.1f"|format(resume.final_match|float) }}%
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         INFORMATION GRID
+    ========================= -->
+
+    <div class="info-grid">
+
+
+        <!-- HOW AI WORKS -->
+
+        <div class="card">
+
+            <h2>
+                🧠 How AI Matching Works
+            </h2>
+
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    1
+                </div>
+
+                <div>
+
+                    <h4>
+                        Resume Understanding
+                    </h4>
+
+                    <p>
+                        The system processes the text extracted from
+                        your uploaded resume.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    2
+                </div>
+
+                <div>
+
+                    <h4>
+                        Job Understanding
+                    </h4>
+
+                    <p>
+                        The job description is processed to understand
+                        the expected skills and responsibilities.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    3
+                </div>
+
+                <div>
+
+                    <h4>
+                        Semantic Comparison
+                    </h4>
+
+                    <p>
+                        The AI compares the meaning of the resume and
+                        job description rather than checking only
+                        exact keywords.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="process-item">
+
+                <div class="process-number">
+                    4
+                </div>
+
+                <div>
+
+                    <h4>
+                        Similarity Score
+                    </h4>
+
+                    <p>
+                        The semantic similarity is converted into a
+                        percentage that represents AI compatibility.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SCORE MEANING -->
+
+        <div class="card">
+
+            <h2>
+                📊 What Your Score Means
+            </h2>
+
+
+            <div class="score-scale">
+
+                <div class="scale-row scale-high">
+
+                    <strong>
+                        80% - 100%
+                    </strong>
+
+                    <span>
+                        Excellent Match
+                    </span>
+
+                </div>
+
+
+                <div class="scale-row scale-medium">
+
+                    <strong>
+                        60% - 79%
+                    </strong>
+
+                    <span>
+                        Good Match
+                    </span>
+
+                </div>
+
+
+                <div class="scale-row scale-low">
+
+                    <strong>
+                        Below 60%
+                    </strong>
+
+                    <span>
+                        Needs Improvement
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="interpretation">
+
+                {% if resume.ai_match|float >= 80 %}
+
+                    <h3>
+                        ⭐ Strong Semantic Alignment
+                    </h3>
+
+                    <p>
+                        Your resume content appears highly relevant
+                        to the job description. The experience,
+                        skills, and responsibilities described in
+                        your resume are strongly related to the role.
+                    </p>
+
+                {% elif resume.ai_match|float >= 60 %}
+
+                    <h3>
+                        👍 Good Semantic Alignment
+                    </h3>
+
+                    <p>
+                        Your resume contains several relevant areas.
+                        Adding more job-specific experience,
+                        terminology, and projects could increase
+                        the semantic match.
+                    </p>
+
+                {% else %}
+
+                    <h3>
+                        ⚠️ Improvement Recommended
+                    </h3>
+
+                    <p>
+                        The resume currently has limited semantic
+                        similarity with this job. Consider tailoring
+                        your resume by highlighting relevant skills,
+                        projects, responsibilities, and experience.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         JOB DESCRIPTION
+    ========================= -->
+
+    <div class="card" style="margin-top:25px;">
+
+        <h2>
+            📄 Job Description Analyzed
+        </h2>
+
+        <div class="job">
+
+            {{ resume.job_description }}
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         NOTE
+    ========================= -->
+
+    <div class="note">
+
+        <strong>💡 Important:</strong>
+
+        The AI Semantic Match measures how closely the meaning and
+        context of your resume relate to the job description.
+        It is different from the Skill Match, which focuses mainly
+        on matching specific skills or keywords.
+
+    </div>
+
+
+    <!-- =========================
+         BUTTONS
+    ========================= -->
+
+    <div class="bottom-buttons">
+
+        <a
+            href="/resume/{{ resume.id }}"
+            class="secondary"
+        >
+            ← Back to Resume Report
+        </a>
+
+        <a
+            href="/resume/{{ resume.id }}/match"
+            class="primary"
+        >
+            🎯 View Final Job Match
+        </a>
+
+        <a
+            href="/"
+            class="primary"
+        >
+            Analyze Another Resume
+        </a>
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>
